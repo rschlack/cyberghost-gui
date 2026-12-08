@@ -64,6 +64,21 @@ def run(args, timeout=90):
         return False, str(e)
 
 
+def make_spinner(size=None, **kwargs):
+    """Return a spinner that works on older libadwaita.
+
+    Adw.Spinner only exists in libadwaita 1.6+. Ubuntu 24.04 and Linux Mint 22
+    ship 1.5, so fall back to Gtk.Spinner there.
+    """
+    if hasattr(Adw, "Spinner"):
+        sp = Adw.Spinner(**kwargs)
+    else:
+        sp = Gtk.Spinner(spinning=True, **kwargs)
+    if size:
+        sp.set_size_request(size, size)
+    return sp
+
+
 def flag(cc):
     cc = cc.upper()
     if len(cc) != 2 or not cc.isalpha():
@@ -279,7 +294,7 @@ class SetupDialog(Adw.Dialog):
         self.import_btn.add_css_class("suggested-action")
         self.import_btn.add_css_class("pill")
         self.import_btn.connect("clicked", self.on_import)
-        self.spinner = Adw.Spinner(visible=False)
+        self.spinner = make_spinner(visible=False)
         box = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
         box.append(self.import_btn)
         box.append(self.spinner)
@@ -398,7 +413,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.main_btn.add_css_class("suggested-action")
         self.main_btn.set_size_request(180, -1)
         self.main_btn.connect("clicked", self.on_main_btn)
-        self.spinner = Adw.Spinner(visible=False)
+        self.spinner = make_spinner(visible=False)
         btn_box.append(self.main_btn)
         btn_box.append(self.spinner)
         for w in (self.status_icon, self.status_title, self.status_sub, self.ip_label, btn_box):
@@ -423,7 +438,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.list_stack = Gtk.Stack()
         sw = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         sw.set_child(self.listbox)
-        loading = Adw.StatusPage(title="Finding servers…", child=Adw.Spinner())
+        loading = Adw.StatusPage(title="Finding servers…", child=make_spinner(size=32))
         self.list_stack.add_named(sw, "list")
         self.list_stack.add_named(loading, "loading")
         outer.append(self.list_stack)
