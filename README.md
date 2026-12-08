@@ -1,6 +1,8 @@
-# CyberGhost GUI for Ubuntu
+# CyberGhost GUI
 
 An unofficial GTK4/libadwaita desktop app for connecting to CyberGhost VPN by country.
+
+Tested on Ubuntu and Linux Mint.
 
 ![CyberGhost VPN app screenshot](screenshot/cyberghost-vpn-screenshot.png)
 
